@@ -154,6 +154,15 @@ input[type=radio]{accent-color:var(--c1);width:17px;height:17px}
       <form class="panel" id="form" novalidate>
         <h2>Una buona pratica trovata</h2>
         <p class="hint" style="margin:6px 0 18px">Una scheda per ogni buona pratica. I campi con asterisco sono obbligatori.</p>
+        <h3 class="sec req">Laboratorio</h3>
+        <p class="hint" style="margin:-4px 0 12px">Spunta il laboratorio, o i laboratori, a cui appartiene questa buona pratica. </p>
+        <div class="radios" id="labs" role="group" aria-label="Laboratorio" style="margin-bottom:14px">
+          <label><input type="checkbox" name="lab" value="Lab 1 - Orientamento" style="width:17px;height:17px;accent-color:var(--c1)"> Lab 1 · Orientamento</label>
+          <label><input type="checkbox" name="lab" value="Lab 2 - Didattica e metodologie" style="width:17px;height:17px;accent-color:var(--c1)"> Lab 2 · Didattica e metodologie</label>
+          <label><input type="checkbox" name="lab" value="Lab 3 - Intelligenza Artificiale" style="width:17px;height:17px;accent-color:var(--c1)"> Lab 3 · Intelligenza Artificiale</label>
+          <label><input type="checkbox" name="lab" value="Lab 4 - Cittadinanza digitale" style="width:17px;height:17px;accent-color:var(--c1)"> Lab 4 · Cittadinanza digitale</label>
+          <label><input type="checkbox" name="lab" value="Lab 5 - Music&amp;Arts4Future" style="width:17px;height:17px;accent-color:var(--c1)"> Lab 5 · Music&amp;Arts4Future</label>
+        </div>
         <h3 class="sec">Chi l'ha trovata</h3>
         <div class="row">
           <div><label for="coppia" class="req">Il tuo nome</label><input type="text" id="coppia" autocomplete="off"></div>
@@ -208,15 +217,16 @@ $('#pitch').addEventListener('input',function(){var n=words($('#pitch').value),i
 $('#form').addEventListener('submit',async function(ev){
   ev.preventDefault();var m=$('#msg');m.className='msg';
   var v=function(id){return $('#'+id).value.trim()};
+  var labs=Array.prototype.map.call(document.querySelectorAll('input[name=lab]:checked'),function(x){return x.value});
   var miss=[];
-  if(!v('coppia'))miss.push('il tuo nome');if(!v('ordine'))miss.push("l'ordine di scuola");if(!v('scuola'))miss.push('il nome della scuola');if(!v('comune'))miss.push('il comune della scuola');if(!v('titolo'))miss.push('il titolo');if(!v('progetto'))miss.push('il progetto');
+  if(!labs.length)miss.push('almeno un laboratorio');if(!v('coppia'))miss.push('il tuo nome');if(!v('ordine'))miss.push("l'ordine di scuola");if(!v('scuola'))miss.push('il nome della scuola');if(!v('comune'))miss.push('il comune della scuola');if(!v('titolo'))miss.push('il titolo');if(!v('progetto'))miss.push('il progetto');
   if(!v('anno'))miss.push("l'anno della fonte");
   if(miss.length){m.className='msg err';m.textContent='Manca: '+miss.join(', ')+'.';return}
   if(words(v('pitch'))>75){m.className='msg err';m.textContent='La spiegazione in 30 secondi supera le 75 parole.';return}
   if(!/^https:\/\/script\.google\.com\//.test(ENDPOINT)){m.className='msg err';m.textContent='La pagina non è ancora collegata al foglio: avvisa chi conduce il corso.';return}
   ls('rbp_coppia',v('coppia'));
   var id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-  var doc={id:id,coppia:v('coppia'),ordine:v('ordine'),scuola:v('scuola'),comune:v('comune'),provincia:v('provincia'),codice:v('codice'),sito:v('sito'),titolo:v('titolo'),progetto:v('progetto'),passante:v('passante'),link:v('link'),anno:Number(v('anno')),potenziare:v('potenziare'),s1:S.sc.s1||'',s2:S.sc.s2||'',s3:S.sc.s3||'',pitch:v('pitch')};
+  var doc={id:id,laboratori:labs.join('; '),coppia:v('coppia'),ordine:v('ordine'),scuola:v('scuola'),comune:v('comune'),provincia:v('provincia'),codice:v('codice'),sito:v('sito'),titolo:v('titolo'),progetto:v('progetto'),passante:v('passante'),link:v('link'),anno:Number(v('anno')),potenziare:v('potenziare'),s1:S.sc.s1||'',s2:S.sc.s2||'',s3:S.sc.s3||'',pitch:v('pitch')};
   $('#salva').disabled=true;m.textContent='Invio in corso…';
   var body=JSON.stringify(doc),ok=false,sure=true;
   try{
@@ -227,6 +237,7 @@ $('#form').addEventListener('submit',async function(ev){
   }
   if(ok){m.className='msg ok';m.textContent=sure?'Scheda inviata. Grazie! Puoi aggiungerne un\'altra.':'Scheda inviata (la pagina non può confermarlo: se serve, controlla con chi conduce il corso).';
     ['scuola','comune','codice','sito','titolo','progetto','passante','link','anno','pitch','potenziare'].forEach(function(k){$('#'+k).value=''});
+    document.querySelectorAll('input[name=lab]').forEach(function(x){x.checked=false});
     S.sc={s1:null,s2:null,s3:null};paintSeg();$('#pitch').dispatchEvent(new Event('input'));
   }else{m.className='msg err';m.textContent='Non sono riuscito a inviare. Controlla la connessione e riprova.'}
   $('#salva').disabled=false;
